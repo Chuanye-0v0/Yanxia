@@ -1,7 +1,7 @@
 {
   "name": "yanxia-atlas",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Offline 3D viewer for MineColonies and Structurize blueprints",
   "license": "GPL-3.0-only",
   "engines": {

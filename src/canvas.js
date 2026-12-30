@@ -48,7 +48,7 @@
     const tile =
       name.includes('shingle') || Object.values(mats).some((v) => v.endsWith('gray_brick_extra'));
     for (const [gid, colors] of parts) {
-      const quads = gid < 0 ? unit : geo?.[gid] || fallback(name, p);
+      const quads = r.quads || (gid < 0 ? unit : geo?.[gid] || fallback(name, p));
       for (const [slot, x, y, z, bx, by, bz, cx, cy, cz, tri] of quads) {
         // Grass has a second, coplanar tint pass in the block model.
         if (name === 'minecraft:grass_block' && slot === 3) continue;
@@ -194,6 +194,7 @@
         z1 = Math.max(z + 1, z1);
       }
     }
+    if (building.props) groups.push([shape(building.props, recipes.geo), [0]]);
     const sy = Math.sin(yaw),
       cy = Math.cos(yaw),
       sp = Math.sin(pitch),

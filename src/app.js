@@ -142,6 +142,15 @@ function card(s, i, queue) {
   pressed(fav, favorites.has(s.key));
   fav.onclick = () => star(s, fav);
   card.append(btn, fav);
+  if (s.source.defaultBook && s.views.length > 1) {
+    const watch = el('button', 'watch', '▶ 看建造');
+    watch.setAttribute('aria-label', '观看' + s.title + '的建造与升级');
+    watch.onclick = () => {
+      detail(s);
+      startSite();
+    };
+    card.append(watch);
+  }
   queue.push(() => thumbnail(canvas, s));
   return card;
 }
@@ -250,6 +259,7 @@ function toggleDetail(show) {
 }
 function closeView() {
   if ($('viewer').hidden) return;
+  if (sitePlayback) stopSite(false);
   family = null;
   models = [];
   grids = [];
@@ -275,6 +285,7 @@ function chooseBook(id) {
 function detail(s) {
   if ($('viewer').hidden) scroll = window.scrollY;
   generation++;
+  if (sitePlayback) stopSite(false);
   family = s;
   toggleDetail(true);
   $('title').textContent = s.title;
@@ -423,7 +434,10 @@ async function start() {
   const samples = JSON.parse($('samples').textContent);
   if (samples.length) register(fromSerialized({ name: '精选示例', series: samples }, true));
   else $('sampleNote').remove();
-  $('about').onclick = () => $('guide').showModal();
+  $('about').onclick = () => {
+    if (sitePlayback) setPlaying(false);
+    $('guide').showModal();
+  };
   $('manage').onclick = $('import').onclick = openPicker;
   $('bookmark').onclick = () => star(family, $('bookmark'));
   for (const b of document.querySelectorAll('[data-dismiss]'))
@@ -474,7 +488,14 @@ async function start() {
     )
       return;
     if (family) {
-      if (e.key === 'Escape') closeView();
+      if (e.key === 'Escape') {
+        if (sitePlayback) stopSite(true);
+        else closeView();
+      }
+      if (e.code === 'Space' && sitePlayback && !e.target.matches('button')) {
+        e.preventDefault();
+        togglePlay();
+      }
       if (e.key === 'ArrowRight') move(1);
       if (e.key === 'ArrowLeft') move(-1);
     } else if (e.key === '/') {
@@ -499,5 +520,12 @@ async function start() {
   }
   manage();
   chooseBook((books.find((b) => !b.defaultBook) || books[0])?.id);
+  if (location.hash === '#build') {
+    const demo = results.find((s) => s.source.defaultBook && s.views.length > 1);
+    if (demo) {
+      detail(demo);
+      startSite();
+    }
+  }
 }
 start();

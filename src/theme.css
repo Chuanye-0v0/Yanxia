@@ -1055,3 +1055,167 @@ pre {
     min-width: 38px;
   }
 }
+#viewer.playing :is(#comparison, .cut, #light, #levels, #diff, #after .tag) {
+  display: none;
+}
+#viewer.playing .toolbar {
+  justify-content: center;
+}
+#viewer.playing .footnote {
+  justify-content: center;
+}
+#workCard {
+  position: absolute;
+  left: 3%;
+  top: 5%;
+  color: #fffdf3;
+  border-radius: 9px;
+  background: #173e34eb;
+  box-shadow: 0 4px 20px #173e3422;
+  pointer-events: none;
+  padding: 11px 16px;
+}
+#workTitle {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+#workStats {
+  font-size: 12px;
+  margin-top: 3px;
+  color: #e1ecdb;
+  font-variant-numeric: tabular-nums;
+}
+#timeline {
+  padding: 14px 4.6% 0;
+}
+#chapters,
+.playrow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#chapters button {
+  font-size: 13px;
+  height: 31px;
+  border-radius: 20px;
+}
+.playrow {
+  margin-top: 10px;
+  flex-wrap: nowrap;
+}
+#seek {
+  flex: 1;
+  accent-color: #b64c31;
+  min-width: 30px;
+  cursor: pointer;
+}
+#rewind {
+  font-size: 21px;
+  padding: 0 10px;
+}
+#percent {
+  width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#viewer.playing #simulate {
+  color: white;
+  background: #925036;
+}
+@media (max-width: 700px) {
+  #timeline {
+    padding: 8px 3% 0;
+  }
+  .playrow,
+  #chapters {
+    gap: 4px;
+  }
+  #chapters button,
+  .playrow button,
+  .playrow select {
+    font-size: 12px;
+    padding: 0 8px;
+    height: 31px;
+  }
+  #chapters {
+    justify-content: safe center;
+    overflow: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+  #workCard {
+    padding: 6px 10px;
+    top: 7px;
+  }
+  #workStats {
+    font-size: 11px;
+  }
+  #workTitle {
+    font-size: 13px;
+  }
+  #viewer.playing .detail {
+    position: relative;
+  }
+  #viewer.playing .viewnav {
+    width: auto;
+    position: absolute;
+    right: 3%;
+    top: 10px;
+  }
+  #viewer.playing #title {
+    max-width: 62%;
+  }
+  #viewer.playing .toolbar {
+    padding-top: 7px;
+  }
+}
+@media (max-height: 520px) {
+  #viewer.playing .detail,
+  #viewer.playing .footnote {
+    display: none;
+  }
+  #viewer.playing #timeline {
+    display: flex;
+    padding-top: 2px;
+    gap: 9px;
+  }
+  #viewer.playing #chapters {
+    max-width: 45%;
+    overflow: auto;
+    flex-wrap: nowrap;
+    justify-content: start;
+  }
+  #viewer.playing .playrow {
+    flex: 1;
+    margin: 0;
+  }
+  #viewer.playing .toolbar {
+    padding-top: 2px;
+  }
+}
+.card .watch {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  border-radius: 20px;
+  padding: 0 12px;
+  height: 30px;
+  background: #174d41;
+  color: #fff8e4;
+  font-size: 12px;
+  z-index: 2;
+}
+.card .watch:hover {
+  background: #a9402d;
+}
+@media (max-width: 650px) {
+  .card .watch {
+    font-size: 10px;
+    height: 23px;
+    left: 5px;
+    top: 5px;
+    padding: 0 7px;
+  }
+}

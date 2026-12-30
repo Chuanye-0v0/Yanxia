@@ -300,7 +300,8 @@ void main(){
       light = /lantern|torch|glowstone|shroomlight|end_rod|_light$/.test(name);
     const faces = [];
     for (const [gid, colors] of models) {
-      for (const [slot, ax, ay, az, bx, by, bz, cx, cy, cz, tri] of gid < 0 ? cube : geo[gid]) {
+      for (const [slot, ax, ay, az, bx, by, bz, cx, cy, cz, tri] of r.quads ||
+        (gid < 0 ? cube : geo[gid])) {
         const a = [ax, ay, az],
           b = [bx, by, bz],
           c = [cx, cy, cz];
@@ -584,6 +585,31 @@ void main(){
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  // One upload per upgrade. The animation draws a sliding window of this
+  // buffer and updates only the transient scaffold and actors at the end.
+  let offsets, propsCount, uploadedProps;
+  const extraBytes = 2 * 1024 * 1024;
+  const order = [0, 1, 2, 2, 1, 3];
+  function updateActors() {
+    if (uploadedProps === building.props) return;
+    const faces = packFaces(building.props);
+    const data = new ArrayBuffer(faces.length * 6 * 24),
+      f = new Float32Array(data),
+      ints = new Uint32Array(data);
+    let i = 0;
+    for (const [pts, n, rgb] of faces)
+      for (const j of order) {
+        f.set(pts[j], i);
+        ints[i + 3] = n;
+        ints[i + 4] = rgb;
+        i += 6;
+      }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, triCount * 24, f);
+    propsCount = i / 6;
+    uploadedProps = building.props;
+    needsShadow = true;
+  }
   function buildMesh() {
     if (lightMode) {
       const [w, h, d] = building.d;
@@ -599,7 +625,7 @@ void main(){
       for (const k of ks) indices[k] = id;
       const r = recipe(id);
       const faces = r.mesh || (r.mesh = packFaces(r));
-      if (!faces.length) continue;
+      if (!faces.length && !building.site) continue;
       groups.push([faces, ks]);
       num += faces.length * ks.length;
     }
@@ -616,13 +642,16 @@ void main(){
       f = new Float32Array(data),
       ints = new Uint32Array(data);
     let offset = 0;
-    const order = [0, 1, 2, 2, 1, 3];
+    let cell = 0;
+    offsets = building.site ? new Uint32Array(building.site.c.ordered.length + 1) : null;
+    uploadedProps = null;
     bounds = [1e5, 1e5, 1e5, -1e5, -1e5, -1e5];
     for (const [faces, ks] of groups)
       for (const k of ks) {
         const x = k % w,
           y = Math.floor(k / (w * d)),
           z = Math.floor(k / w) % d;
+        if (offsets) offsets[cell++] = offset / 6;
         const code = (k + 1) | (y << 24);
         bounds[0] = Math.min(bounds[0], x);
         bounds[1] = Math.min(bounds[1], y);
@@ -646,7 +675,12 @@ void main(){
     if (!num) bounds = [0, 0, 0, w, h, d];
     triCount = offset / 6;
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    if (offsets) {
+      offsets[cell] = triCount;
+      bounds = [-5, -1, -1, w + 5, h + 4, d + 6];
+      gl.bufferData(gl.ARRAY_BUFFER, data.byteLength + extraBytes, gl.DYNAMIC_DRAW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, f);
+    } else gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     rebuildField = true;
     setLightAngle();
     needsShadow = true;
@@ -723,26 +757,32 @@ void main(){
         ratio = Math.min(1.35, 1100 / Math.max(1, target.clientWidth));
       target.width = Math.max(1, Math.round(target.clientWidth * ratio));
       target.height = Math.max(1, Math.round(target.clientHeight * ratio));
-      litePick = window.drawLite(target, building, recipes, {
-        yaw,
-        pitch,
-        scale,
-        panX,
-        panY,
-        cut: cutoff(),
-        ground: true,
-        focus,
-        frame,
-        mark: state.mark ? changes : null,
-        accent,
-      });
+      litePick = window.drawLite(
+        target,
+        building.site ? { ...building, groups: siteGroups(building.site) } : building,
+        recipes,
+        {
+          yaw,
+          pitch,
+          scale,
+          panX,
+          panY,
+          cut: cutoff(),
+          ground: true,
+          focus,
+          frame,
+          mark: state.mark ? changes : null,
+          accent,
+        },
+      );
       return;
     }
-    const mode = Number(state.sun) || 0;
+    if (building.site) updateActors();
+    const mode = building.site ? 0 : Number(state.sun) || 0;
     if (mode !== lastSun) setLightAngle();
     if (mode && (rebuildField || fieldCut !== cutoff())) bakeVolume(cutoff());
     const dpr = Math.min(
-      1.7,
+      building.site ? 1.22 : 1.7,
       Math.max(devicePixelRatio, 1.32),
       2300 / Math.max(cv.clientWidth, cv.clientHeight, 1),
     );
@@ -777,11 +817,15 @@ void main(){
         gl.uniform3fv(loc('accent'), accent);
         gl.uniform1f(loc('size'), S);
         gl.uniform1i(loc('pick'), picking ? 1 : 0);
-        const k = focus + 1;
+        const k = building.site ? 0xffffff : focus + 1;
         gl.uniform3f(loc('marker'), (k & 255) / 255, ((k >> 8) & 255) / 255, ((k >> 16) & 255) / 255);
       }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLES, 0, triCount);
+      if (building.site) {
+        const { first, last } = building.site;
+        gl.drawArrays(gl.TRIANGLES, offsets[first], offsets[last] - offsets[first]);
+        gl.drawArrays(gl.TRIANGLES, triCount, propsCount);
+      } else gl.drawArrays(gl.TRIANGLES, 0, triCount);
     }
     if (needsShadow) {
       gl.bindTexture(gl.TEXTURE_2D, null);

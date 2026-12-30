@@ -14,7 +14,7 @@ const replace = (s, marker, value) => {
 const rar = 'vendor/rar/';
 const js = [
   rar + 'atlas-rar.js',
-  ...['nbt', 'ornament', 'models', 'catalog', 'canvas', 'renderer', 'viewer', 'app'].map(
+  ...['nbt', 'ornament', 'models', 'catalog', 'canvas', 'renderer', 'viewer', 'construction', 'app'].map(
     (s) => 'src/' + s + '.js',
   ),
 ];

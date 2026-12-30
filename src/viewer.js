@@ -99,7 +99,21 @@ function draw() {
   if (!family || $('viewer').hidden || !panes) return;
   const rect = $('after').getBoundingClientRect(),
     ratio = rect.width / Math.max(1, rect.height);
-  const frame = fit(points, points.indices, state.yaw, state.pitch, ratio, 1.14);
+  // A construction chapter changes the visible range, not the camera bounds.
+  const pose = [state.yaw, state.pitch, ratio].join('/');
+  if (points.pose !== pose) {
+    points.pose = pose;
+    points.frame = fit(points, points.indices, state.yaw, state.pitch, ratio, 1.14);
+  }
+  const frame = { ...points.frame };
+  if (sitePlayback) {
+    frame.center = frame.center.map((v, i) => v - points.shift[i]);
+    const focus = sitePlayback.model.props.focus;
+    if (sitePlayback.follow && focus) {
+      frame.center = focus;
+      frame.radius = Math.max(3.6, 4 / ratio);
+    }
+  }
   frame.radius /= state.zoom;
   for (let i = 0; i < 2; i++) if (models[i]) panes[i].draw(frame);
   state.cut = +$('cut').value;
@@ -168,6 +182,7 @@ function bindModels() {
   schedule();
 }
 function showLevel(i, resetView = false) {
+  if (sitePlayback) stopSite(false);
   idx = i;
   const v = family.views[i],
     old = $('against').value;
@@ -192,6 +207,7 @@ function showLevel(i, resetView = false) {
   if (resetView) reset();
 }
 function pick(x, y) {
+  if (sitePlayback) return;
   const stage = $('stage').getBoundingClientRect();
   const i =
     state.mode === 'duo'
@@ -326,21 +342,39 @@ function photo() {
   }
   c.drawImage(a, w - a.width, 0, a.width, h);
   canvas.toBlob((blob) => {
-    if (blob) download(blob, family.title + '-' + levelName(family.views[idx]) + '.png');
+    if (blob)
+      download(
+        blob,
+        family.title +
+          '-' +
+          (sitePlayback
+            ? '施工-' + levelName(sitePlayback.model.site.c.target)
+            : levelName(family.views[idx])) +
+          '.png',
+      );
   });
 }
 function initViewer() {
   const options = { state, geo, recipes, cutoff: () => +$('cut').value, schedule };
   panes = [scene($('before'), [1, 0.37, 0.17], options), scene($('after'), [0.09, 0.82, 0.65], options)];
   gestures();
+  initConstruction();
   $('minus').onclick = () => zoom(0.8);
   $('plus').onclick = () => zoom(1.25);
   $('reset').onclick = () => {
     reset();
+    if (sitePlayback) {
+      sitePlayback.follow = false;
+      pressed($('follow'), false);
+    }
     setCut(+$('cut').max);
   };
   $('top').onclick = () => {
     reset();
+    if (sitePlayback) {
+      sitePlayback.follow = false;
+      pressed($('follow'), false);
+    }
     state.yaw = 0;
     state.pitch = Math.PI / 2;
     schedule();

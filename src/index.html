@@ -2,7 +2,10 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <title>檐下 · Yanxia｜建筑图鉴</title>
@@ -126,6 +129,10 @@
           <canvas></canvas><canvas hidden></canvas><span class="tag"></span>
         </div>
         <div class="pane" id="after"><canvas></canvas><canvas hidden></canvas><span class="tag"></span></div>
+        <div id="workCard" hidden>
+          <b id="workTitle"></b>
+          <div id="workStats"></div>
+        </div>
         <div id="divider" hidden>
           <button
             id="handle"
@@ -143,8 +150,26 @@
           <div id="info"></div>
         </div>
       </section>
+      <div id="timeline" hidden>
+        <div id="chapters" aria-label="跳到施工阶段"></div>
+        <div class="playrow">
+          <button class="primary" id="play">暂停</button>
+          <button id="rewind" title="从头播放" aria-label="从头播放">↺</button>
+          <input id="seek" type="range" aria-label="施工进度" min="0" value="0" step="1" />
+          <output id="percent" for="seek"></output>
+          <select id="speed" aria-label="播放速度">
+            <option value=".25">¼×</option>
+            <option value=".5">½×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>
+      </div>
       <div class="toolbar">
         <div class="row">
+          <button id="simulate" class="primary">▶ 模拟施工</button>
+          <button id="follow" aria-pressed="false" hidden>跟随工人</button>
           <select id="light" aria-label="光照">
             <option value="1">晴日</option>
             <option value="2">暮灯</option>
@@ -213,6 +238,10 @@
       <p>
         拖动旋转，右键或双指平移，滚轮或捏合缩放。点方块查看坐标与材质。拖动剖层查看楼层，选择对比等级后可并排、滑动或高亮差异。
       </p>
+      <h3>模拟施工</h3>
+      <p>
+        打开任意建筑，点「模拟施工」。从最低可用等级开工，逐级拆旧、保留和增建。点击阶段可以跳转，拖动进度条可回看。用「跟随工人」近看脚手架上的工人。橙框表示拆旧，青框表示放置。演示按蓝图原点对齐，工人、送货、脚手架和顺序均为示意，不预测游戏内寻路、材料用量或耗时。
+      </p>
       <h3>本地保存</h3>
       <p>
         收藏保存在当前浏览器。导入的建筑仅在本次打开时显示。可在「已导入」中另存独立
@@ -242,7 +271,9 @@
     <script id="samples" type="application/json">
       "@samples"
     </script>
-    <script id="template" type="application/octet-stream"><!--@template--></script>
+    <script id="template" type="application/octet-stream">
+      <!--@template-->
+    </script>
     <script id="shared" type="application/octet-stream"></script>
     <!--@scripts-->
   </body>

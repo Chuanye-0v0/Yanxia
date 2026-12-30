@@ -8,7 +8,15 @@ An offline 3D viewer for MineColonies blueprints and style packs. Drop a local f
 
 ![白鹭水门从一级到三级的并排对比](docs/levels.png)
 
-## 先看一个例子
+## [看白鹭水门从空地升到三级](https://chuanye-0v0.github.io/Yanxia/#build)
+
+点第一张卡片上的「看建造」，或者打开自己的建筑，选择「模拟施工」。建筑工在脚手架上挥锤，送货员往返工地。橙框标出下一格要拆的旧构件，青框标出下一格要放的方块。
+
+- 施工从已有的最低等级开始。升级时保留相同的方块，先从上向下拆旧，再从下向上补建。可以点击某次升级直接跳转，或拖动进度条回看任意时刻。
+- 支持 ¼ 到 4 倍速、暂停、重播和跟随工人。独立蓝图从空地建到成品。退出施工回到原视角和等级对比。
+- 这是按蓝图原点和方块差异推演的动画，工人动作与配送是示意。计数包含地形占位格，不代表材料清单、游戏寻路或真实工时。模拟限每组累计 35 万个显示格，公共边界体积最多 420 万格。
+
+## 看不同等级的区别
 
 打开**白鹭水门**，选「对照 1 级」，将「并排」切到「滑动」。拖动中间的分界线，看看灰瓦、灯笼和水门是怎样装上去的。再将右下角的「剖层」拉低，能看到楼板下面的构造。
 
@@ -55,7 +63,7 @@ node --test
 
 - [读取器](src/nbt.js) 负责 ZIP 和 NBT 解码。[图鉴](src/catalog.js) 负责分组、坐标和逐格比较。
 - [基础方块](src/models.js)与[扩展构件](src/ornament.js)生成几何体，供 [WebGL 2](src/renderer.js) 和 [Canvas](src/canvas.js) 共用。
-- [交互](src/viewer.js)和[书架](src/app.js)管理视角、筛选与离线导出。
+- [施工推演](src/construction.js)、[交互](src/viewer.js)和[书架](src/app.js)管理视角、筛选与离线导出。
 - RAR 使用内嵌的 libarchive 子集。仓库提供 WebAssembly 文件、封装源码和[重建方法](vendor/rar/README.md)。
 
 欢迎通过 [Issues](https://github.com/Chuanye-0v0/Yanxia/issues) 反馈。请附浏览器版本、复现方式及现象。涉及私有风格包时，可用小型测试蓝图代替完整作品。
