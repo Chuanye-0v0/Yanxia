@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node tools/build.mjs",
+    "build:phoenix": "node tools/build-phoenix.mjs",
     "test": "node --test"
   }
 }

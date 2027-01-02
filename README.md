@@ -2,9 +2,18 @@
 
 **把一座建筑拖进浏览器，看看它是怎么盖起来的。** 檐下可以直接打开 MineColonies（模拟殖民地）与 Structurize 的建筑蓝图，支持离线使用。
 
-[在线打开图鉴](https://chuanye-0v0.github.io/Yanxia/)　·　[下载单文件版](https://github.com/Chuanye-0v0/Yanxia/releases/latest/download/Yanxia.html)　·　[下载无示例版](https://github.com/Chuanye-0v0/Yanxia/releases/latest/download/Yanxia-Core.html)
+[凤凰生长 · 随机建镇](https://chuanye-0v0.github.io/Yanxia/phoenix/)　·　[在线打开图鉴](https://chuanye-0v0.github.io/Yanxia/)　·　[下载单文件版](https://github.com/Chuanye-0v0/Yanxia/releases/latest/download/Yanxia.html)　·　[下载无示例版](https://github.com/Chuanye-0v0/Yanxia/releases/latest/download/Yanxia-Core.html)
 
 An offline 3D viewer for MineColonies blueprints and style packs. Drop a local file into the page, inspect individual blocks, slice through floors and compare building levels. The interface is in Simplified Chinese.
+
+## 凤凰生长
+
+[打开小镇](https://chuanye-0v0.github.io/Yanxia/phoenix/) 后点「换一座镇」，或点种子名调整地形、街巷疏密和桥数。种子与设置相同时，同一版生成器可以重现布局。试试「茶峒」搭配峡谷高岭、繁密商埠和五座桥。
+
+- 种子控制河谷、林地、桥位、地块选择和建筑组合。房屋外形及等级取自 [凤凰建筑展示数据](examples/phoenix/README.md)。酒馆和餐厅门前的接路台阶由生成器补齐。
+- 点「全镇试映」看一分钟的建设过程，或在「施工进度」里从头建、设置时长、跳转工程。拖动旋转、滚轮缩放、右键平移，触屏可用双指缩放和平移。播放进度保存在本机浏览器。
+- 这是独立的 WebGL 2 施工演示。工人动作和进度是视觉模拟，不会读取游戏存档或写回世界。
+- 使用 Node.js 22+ 运行 `npm run build:phoenix`，生成可离线打开的 `dist/phoenix/index.html`。完整构建也会生成该页面。图鉴与小镇各自加载，图鉴的无示例构建不含小镇数据。
 
 ![白鹭水门从一级到三级的并排对比](docs/levels.png)
 

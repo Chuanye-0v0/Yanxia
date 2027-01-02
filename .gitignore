@@ -14,5 +14,6 @@ __pycache__/
 *.7z
 *.html
 !src/index.html
+!src/phoenix/index.html
 .vscode/
 .idea/

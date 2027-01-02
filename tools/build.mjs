@@ -60,3 +60,5 @@ function build(withSamples) {
 mkdirSync(join(root, 'dist'), { recursive: true });
 build(false);
 if (!process.argv.includes('--core')) build(true);
+
+if (!process.argv.includes('--core')) await import('./build-phoenix.mjs');

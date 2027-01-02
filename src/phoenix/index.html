@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>檐下 · 凤凰生长｜随机生成一座河谷小镇</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /*@style*/
+    </style>
+  </head>
+  <body>
+    <canvas id="sky"></canvas><canvas id="night"></canvas>
+    <div id="shadow"></div>
+    <canvas id="air"></canvas>
+    <main id="stage"><canvas id="world"></canvas><canvas hidden></canvas></main>
+    <div id="paper"></div>
+    <section id="signature">
+      <div id="name"></div>
+      <p><span id="poem"></span><span id="seal">檐下</span></p>
+    </section>
+    <div id="note">
+      <strong id="gate"></strong><span id="order"></span><i><b id="line"></b></i>
+    </div>
+    <div id="veil"></div>
+    <input type="hidden" id="cut" value="120" />
+    <div id="pins"></div>
+
+    <aside id="seeds">
+      <div id="seedrow">
+        <button id="plan" aria-controls="seedform" aria-expanded="false" title="种子与地形设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M3 7h5m4 0h9M3 17h10m4 0h4" />
+            <circle cx="10" cy="7" r="2.5" />
+            <circle cx="15" cy="17" r="2.5" /></svg
+          ><span id="seedname"></span>⌄
+        </button>
+        <button id="shuffle">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(10 12 12)" />
+            <path stroke-width="3" d="M8 7h.01M12 12h.01M16 17h.01" /></svg
+          >换一座镇
+        </button>
+      </div>
+      <form id="seedform" hidden>
+        <h2>山水与人家</h2>
+        <label
+          >种子<input id="seed" maxlength="36" required autocomplete="off" spellcheck="false"
+        /></label>
+        <label
+          >地形<select id="terrain">
+            <option value="valley">曲水河谷</option>
+            <option value="gorge">峡谷高岭</option>
+            <option value="lake">宽江浅滩</option>
+          </select></label
+        >
+        <label
+          >街巷<select id="density">
+            <option value="quiet">疏落村居</option>
+            <option value="normal">沿河小镇</option>
+            <option value="busy">繁密商埠</option>
+          </select></label
+        >
+        <label
+          >桥梁<select id="bridges">
+            <option value="0">随机 3–5 座</option>
+            <option value="3">三座</option>
+            <option value="4">四座</option>
+            <option value="5">五座</option>
+          </select></label
+        >
+        <p id="figures"></p>
+        <p>相同种子与设置可重现布局。换镇先看成景，也可以从头建。</p>
+        <footer>
+          <button id="back" type="button">上一座</button
+          ><button id="grow" type="submit">生成小镇</button>
+        </footer>
+        <div style="margin-top: 13px; font-size: 11px; color: #64796d">
+          凤凰建筑 · Veneto_pupil、Maisha022、GPT-6.3 Astra<br />建筑作品独立保留版权　/　风格包
+          2.0.3<br /><a href="https://chuanye-0v0.github.io/Yanxia/">建筑图鉴</a>　·　<a
+            href="https://github.com/Chuanye-0v0/Yanxia"
+            target="_blank"
+            rel="noopener noreferrer"
+            >源码与许可</a
+          >
+        </div>
+      </form>
+    </aside>
+    <div id="toast" role="status" hidden></div>
+    <nav id="dock" aria-label="相机">
+      <div id="distance">
+        <button id="wide" title="一键远眺（V）">远眺全镇</button
+        ><button id="zoomOut" aria-label="拉远">−</button><label for="zoom">远</label
+        ><input
+          type="range"
+          id="zoom"
+          min="20"
+          max="500"
+          step="1"
+          value="100"
+          aria-label="缩放"
+        /><label for="zoom">近</label><button id="zoomIn" aria-label="拉近">＋</button
+        ><output id="magnification" for="zoom">100%</output
+        ><button id="home" title="重置视角（R）">复位</button>
+      </div>
+      <div id="viewMenu">
+        <select id="camera" title="镜头">
+          <option value="wide">全景俯瞰</option>
+          <option value="river">顺河望桥</option>
+          <option value="arch">桥心近望</option>
+          <option value="glide">全景慢游</option>
+          <option value="still">固定</option>
+          <option value="work">看工地</option></select
+        ><select id="light" title="日夜">
+          <option value="rain">江雨</option>
+          <option value="auto">昼夜</option>
+          <option value="day">白昼</option>
+          <option value="night">夜灯</option></select
+        ><button id="tour">全镇试映</button
+        ><button id="panel" aria-controls="tray" aria-expanded="false">施工进度</button>
+      </div>
+    </nav>
+    <section id="tray" hidden>
+      <div class="line"><span id="read"></span><span id="stamp"></span></div>
+
+      <div id="phases"></div>
+      <div id="eras">
+        市政厅<select id="orders" title="按建造顺序查看和跳转" aria-label="建造顺序"></select>
+      </div>
+      <input type="range" min="0" max="10000" value="0" id="bar" aria-label="小镇进度" />
+      <div class="line">
+        <button id="pause">暂停</button><button id="vista">成景</button
+        ><button id="zero">从头建</button
+        ><button id="pioneer" title="60 秒跟看这座小镇从伐木、整地到一级市政厅落成">看开荒</button
+        ><button id="reel" title="60 秒试映，退出后恢复原有进度">试映</button
+        ><select id="choose" title="选择小镇"></select>
+        <label id="duration"
+          >周期
+          <input
+            type="number"
+            id="period"
+            min=".01"
+            max="43200"
+            value="1"
+            step="any"
+            aria-label="一轮时长"
+          /><select id="unit" aria-label="时长单位">
+            <option value="1">分钟</option>
+            <option value="60">小时</option>
+            <option value="1440" selected>天</option>
+          </select></label
+        >
+
+        <button id="clean">藏题字</button><button id="fs">全屏</button>
+        <span id="hint">右键平移 · H 隐藏</span>
+      </div>
+    </section>
+    <div id="loading">檐下 · 凤凰生长</div>
+    <template id="legal"><!--@license--></template>
+    <script id="data" type="application/octet-stream">
+      <!--@data-->
+    </script>
+    <script>
+      /*@scripts*/
+    </script>
+  </body>
+</html>
